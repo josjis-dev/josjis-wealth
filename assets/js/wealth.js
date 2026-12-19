@@ -1,3 +1,4 @@
+
 import {
     wealthConfigReady,
     getWealthConfig
@@ -49,6 +50,7 @@ const elements = {
 };
 
 let wealthConfig = null;
+let configurationError = null;
 let assetListElement = null;
 let dataStatusElement = null;
 
@@ -101,6 +103,14 @@ function initializeAssetContainer() {
 }
 
 function openWalletDialog() {
+    if (configurationError) {
+        updateDataStatus(
+            "Wallet monitoring is unavailable because configuration could not be loaded."
+        );
+
+        return;
+    }
+
     elements.formMessage.textContent = "";
     elements.addressInput.value = "";
     elements.dialog.showModal();
@@ -365,15 +375,21 @@ async function refreshWealthData() {
         const statusParts = [];
 
         if (successful > 0) {
-            statusParts.push(`${successful} wallet(s) fully loaded`);
+            statusParts.push(
+                `${successful} wallet(s) fully loaded`
+            );
         }
 
         if (partial > 0) {
-            statusParts.push(`${partial} wallet(s) partially loaded`);
+            statusParts.push(
+                `${partial} wallet(s) partially loaded`
+            );
         }
 
         if (failed > 0) {
-            statusParts.push(`${failed} wallet(s) failed`);
+            statusParts.push(
+                `${failed} wallet(s) failed`
+            );
         }
 
         if (statusParts.length === 0) {
@@ -447,7 +463,18 @@ function removeWallet(walletId) {
 }
 
 function handleWalletSubmit(event) {
+    if (event.submitter?.value === "cancel") {
+        return;
+    }
+
     event.preventDefault();
+
+    if (configurationError) {
+        elements.formMessage.textContent =
+            "Wallet monitoring is unavailable because configuration could not be loaded.";
+
+        return;
+    }
 
     const address = elements.addressInput.value.trim();
 
@@ -516,6 +543,20 @@ function initializePage() {
     renderWallets();
     renderAssets();
 
+    if (configurationError) {
+        updateDataStatus(
+            "Configuration unavailable. Wallet monitoring is disabled."
+        );
+
+        elements.addWalletButtons.forEach((button) => {
+            if (button) {
+                button.disabled = true;
+            }
+        });
+
+        return;
+    }
+
     if (wealthConfig) {
         const networkName =
             wealthConfig.central.network.name || "Polygon Mainnet";
@@ -562,6 +603,9 @@ async function bootstrapWealth() {
         );
 
     } catch (error) {
+        configurationError = error?.message ||
+            "Unable to initialize application configuration.";
+
         console.error(
             "[josjis wealth] Application initialization failed:",
             error
