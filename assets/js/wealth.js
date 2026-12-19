@@ -53,6 +53,8 @@ let wealthConfig = null;
 let configurationError = null;
 let assetListElement = null;
 let dataStatusElement = null;
+let database = null;
+let refreshTimer = null;
 
 function isValidEvmAddress(address) {
     return /^0x[a-fA-F0-9]{40}$/.test(address);
@@ -74,6 +76,171 @@ function createElement(tagName, className, text) {
     }
 
     return element;
+}
+
+function openDatabase() {
+    if (!("indexedDB" in window)) {
+        return Promise.reject(
+            new Error("Browser storage is not supported.")
+        );
+    }
+
+    const settings = wealthConfig.storage;
+
+    return new Promise((resolve, reject) => {
+        const request = indexedDB.open(
+            settings.databaseName,
+            settings.databaseVersion
+        );
+
+        request.onupgradeneeded = () => {
+            const db = request.result;
+
+            if (!db.objectStoreNames.contains(settings.walletStore)) {
+                db.createObjectStore(settings.walletStore, {
+                    keyPath: "id"
+                });
+            }
+        };
+
+        request.onsuccess = () => {
+            database = request.result;
+
+            database.onversionchange = () => {
+                database.close();
+                database = null;
+            };
+
+            resolve(database);
+        };
+
+        request.onerror = () => {
+            reject(
+                request.error ||
+                new Error("Unable to open browser storage.")
+            );
+        };
+
+        request.onblocked = () => {
+            reject(
+                new Error("Browser storage upgrade is blocked.")
+            );
+        };
+    });
+}
+
+function readStoredWallets() {
+    return new Promise((resolve, reject) => {
+        const transaction = database.transaction(
+            wealthConfig.storage.walletStore,
+            "readonly"
+        );
+
+        const request = transaction
+            .objectStore(wealthConfig.storage.walletStore)
+            .getAll();
+
+        request.onsuccess = () => {
+            resolve(request.result || []);
+        };
+
+        request.onerror = () => {
+            reject(
+                request.error ||
+                new Error("Unable to read saved wallets.")
+            );
+        };
+    });
+}
+
+function saveStoredWallet(wallet) {
+    return new Promise((resolve, reject) => {
+        const transaction = database.transaction(
+            wealthConfig.storage.walletStore,
+            "readwrite"
+        );
+
+        transaction
+            .objectStore(wealthConfig.storage.walletStore)
+            .put(wallet);
+
+        transaction.oncomplete = () => resolve();
+
+        transaction.onerror = () => {
+            reject(
+                transaction.error ||
+                new Error("Unable to save wallet.")
+            );
+        };
+
+        transaction.onabort = () => {
+            reject(
+                transaction.error ||
+                new Error("Wallet storage operation was aborted.")
+            );
+        };
+    });
+}
+
+function deleteStoredWallet(walletId) {
+    return new Promise((resolve, reject) => {
+        const transaction = database.transaction(
+            wealthConfig.storage.walletStore,
+            "readwrite"
+        );
+
+        transaction
+            .objectStore(wealthConfig.storage.walletStore)
+            .delete(walletId);
+
+        transaction.oncomplete = () => resolve();
+
+        transaction.onerror = () => {
+            reject(
+                transaction.error ||
+                new Error("Unable to remove saved wallet.")
+            );
+        };
+
+        transaction.onabort = () => {
+            reject(
+                transaction.error ||
+                new Error("Wallet removal was aborted.")
+            );
+        };
+    });
+}
+
+async function initializeWalletStorage() {
+    await openDatabase();
+
+    const storedWallets = await readStoredWallets();
+
+    const uniqueWallets = new Map();
+
+    storedWallets.forEach((wallet) => {
+        if (
+            wallet &&
+            typeof wallet.address === "string" &&
+            isValidEvmAddress(wallet.address)
+        ) {
+            const address = wallet.address.trim();
+            const id = address.toLowerCase();
+
+            if (!uniqueWallets.has(id)) {
+                uniqueWallets.set(id, {
+                    id,
+                    address
+                });
+            }
+        }
+    });
+
+    walletState.wallets = Array.from(
+        uniqueWallets.values()
+    );
+
+    renderWallets();
 }
 
 function initializeAssetContainer() {
@@ -100,6 +267,12 @@ function initializeAssetContainer() {
         dataStatusElement,
         assetListElement
     );
+}
+
+function updateDataStatus(message) {
+    if (dataStatusElement) {
+        dataStatusElement.textContent = message;
+    }
 }
 
 function openWalletDialog() {
@@ -298,12 +471,6 @@ function updatePortfolioSummary(summary) {
     }
 }
 
-function updateDataStatus(message) {
-    if (dataStatusElement) {
-        dataStatusElement.textContent = message;
-    }
-}
-
 function renderFailedWallets(message) {
     walletState.walletData = walletState.wallets.map(
         (wallet) => ({
@@ -368,41 +535,33 @@ async function refreshWealthData() {
         renderAssets();
         updatePortfolioSummary(result.summary);
 
-        const successful = result.summary.successfulWallets;
-        const partial = result.summary.partialWallets;
-        const failed = result.summary.failedWallets;
-
         const statusParts = [];
 
-        if (successful > 0) {
+        if (result.summary.successfulWallets > 0) {
             statusParts.push(
-                `${successful} wallet(s) fully loaded`
+                `${result.summary.successfulWallets} wallet(s) fully loaded`
             );
         }
 
-        if (partial > 0) {
+        if (result.summary.partialWallets > 0) {
             statusParts.push(
-                `${partial} wallet(s) partially loaded`
+                `${result.summary.partialWallets} wallet(s) partially loaded`
             );
         }
 
-        if (failed > 0) {
+        if (result.summary.failedWallets > 0) {
             statusParts.push(
-                `${failed} wallet(s) failed`
+                `${result.summary.failedWallets} wallet(s) failed`
             );
         }
 
-        if (statusParts.length === 0) {
-            updateDataStatus(
-                "No wallet balances could be retrieved."
-            );
-        } else {
-            updateDataStatus(
-                `${statusParts.join(" · ")} · Updated ${new Date(
+        updateDataStatus(
+            statusParts.length > 0
+                ? `${statusParts.join(" · ")} · Updated ${new Date(
                     result.lastUpdated
                 ).toLocaleString()}`
-            );
-        }
+                : "No wallet balances could be retrieved."
+        );
 
     } catch (error) {
         if (currentRequestId !== walletState.requestId) {
@@ -424,7 +583,7 @@ async function refreshWealthData() {
     }
 }
 
-function addWallet(address) {
+async function addWallet(address) {
     const normalizedAddress = address.toLowerCase();
 
     const existingWallet = walletState.wallets.find(
@@ -439,30 +598,62 @@ function addWallet(address) {
         return false;
     }
 
-    walletState.wallets.push({
+    const wallet = {
         id: normalizedAddress,
         address
-    });
+    };
 
-    renderWallets();
-    refreshWealthData();
+    try {
+        await saveStoredWallet(wallet);
 
-    return true;
+        walletState.wallets.push(wallet);
+
+        renderWallets();
+        await refreshWealthData();
+
+        return true;
+
+    } catch (error) {
+        console.error(
+            "[josjis wealth] Wallet storage failed:",
+            error
+        );
+
+        elements.formMessage.textContent =
+            "Unable to save this wallet in browser storage.";
+
+        return false;
+    }
 }
 
-function removeWallet(walletId) {
-    walletState.wallets = walletState.wallets.filter(
-        (wallet) => wallet.id !== walletId
-    );
+async function removeWallet(walletId) {
+    try {
+        await deleteStoredWallet(walletId);
 
-    walletState.walletData = walletState.walletData.filter(
-        (wallet) => wallet.id !== walletId
-    );
+        walletState.wallets = walletState.wallets.filter(
+            (wallet) => wallet.id !== walletId
+        );
 
-    refreshWealthData();
+        walletState.walletData =
+            walletState.walletData.filter(
+                (wallet) => wallet.id !== walletId
+            );
+
+        await refreshWealthData();
+
+    } catch (error) {
+        console.error(
+            "[josjis wealth] Wallet removal failed:",
+            error
+        );
+
+        updateDataStatus(
+            "Unable to remove wallet from browser storage."
+        );
+    }
 }
 
-function handleWalletSubmit(event) {
+async function handleWalletSubmit(event) {
     if (event.submitter?.value === "cancel") {
         return;
     }
@@ -487,7 +678,13 @@ function handleWalletSubmit(event) {
         return;
     }
 
-    const added = addWallet(address);
+    const saveButton = document.getElementById("save-wallet");
+
+    saveButton.disabled = true;
+
+    const added = await addWallet(address);
+
+    saveButton.disabled = false;
 
     if (added) {
         elements.dialog.close();
@@ -531,6 +728,47 @@ function initializeWalletControls() {
     );
 }
 
+function initializeAutoRefresh() {
+    if (!wealthConfig.refresh.enabled) {
+        return;
+    }
+
+    const interval = wealthConfig.refresh.interval;
+
+    if (
+        !Number.isInteger(interval) ||
+        interval < 15000
+    ) {
+        console.warn(
+            "[josjis wealth] Invalid refresh interval."
+        );
+
+        return;
+    }
+
+    refreshTimer = window.setInterval(() => {
+        if (
+            document.visibilityState === "visible" &&
+            !walletState.isLoading
+        ) {
+            refreshWealthData();
+        }
+    }, interval);
+
+    document.addEventListener(
+        "visibilitychange",
+        () => {
+            if (
+                document.visibilityState === "visible" &&
+                walletState.wallets.length > 0 &&
+                !walletState.isLoading
+            ) {
+                refreshWealthData();
+            }
+        }
+    );
+}
+
 function initializePage() {
     elements.currentYear.textContent = String(
         new Date().getFullYear()
@@ -557,14 +795,11 @@ function initializePage() {
         return;
     }
 
-    if (wealthConfig) {
-        const networkName =
-            wealthConfig.central.network.name || "Polygon Mainnet";
-
-        updateDataStatus(
-            `Ready to read public wallet balances on ${networkName}.`
-        );
-    }
+    updateDataStatus(
+        `Ready to read public wallet balances on ${
+            wealthConfig.central.network.name || "Polygon Mainnet"
+        }.`
+    );
 }
 
 async function bootstrapWealth() {
@@ -582,42 +817,41 @@ async function bootstrapWealth() {
             );
         }
 
-        if (Number(wealthConfig.central.network.chainId) !== 137) {
+        if (
+            Number(wealthConfig.central.network.chainId) !== 137
+        ) {
             throw new Error(
                 "JosJis Wealth currently supports Polygon Mainnet only."
             );
         }
 
+        await initializeWalletStorage();
+
         console.info(
-            "[josjis wealth] Central configuration loaded.",
+            "[josjis wealth] Application initialized.",
             {
-                configVersion:
-                    wealthConfig.central.configVersion,
-
-                chainId:
-                    wealthConfig.central.network.chainId,
-
-                readOnly:
-                    wealthConfig.security.readOnly
+                chainId: wealthConfig.central.network.chainId,
+                readOnly: wealthConfig.security.readOnly,
+                storedWallets: walletState.wallets.length
             }
         );
 
     } catch (error) {
         configurationError = error?.message ||
-            "Unable to initialize application configuration.";
+            "Unable to initialize application.";
 
         console.error(
             "[josjis wealth] Application initialization failed:",
             error
         );
-
-        document.body.setAttribute(
-            "data-configuration-error",
-            "true"
-        );
     }
 
     initializePage();
+
+    if (!configurationError) {
+        await refreshWealthData();
+        initializeAutoRefresh();
+    }
 }
 
 bootstrapWealth();
