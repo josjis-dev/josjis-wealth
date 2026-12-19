@@ -20,10 +20,22 @@ const WEALTH_CONFIG = {
         requireSeedPhrase: false
     },
 
+    storage: {
+        type: "indexeddb",
+        databaseName: "josjis-wealth",
+        databaseVersion: 1,
+        walletStore: "wallets"
+    },
+
+    refresh: {
+        enabled: true,
+        interval: 60000
+    },
+
     features: {
         multiWallet: true,
         portfolioOverview: true,
-        assetAllocation: true,
+        assetAllocation: false,
         wealthHistory: false,
         wealthReports: false,
         riskIntelligence: false
@@ -44,9 +56,7 @@ function deepFreeze(value) {
 
     Object.freeze(value);
 
-    Object.values(value).forEach((item) => {
-        deepFreeze(item);
-    });
+    Object.values(value).forEach(deepFreeze);
 
     return value;
 }
@@ -126,6 +136,14 @@ async function initializeWealthConfig() {
                 ...WEALTH_CONFIG.security
             },
 
+            storage: {
+                ...WEALTH_CONFIG.storage
+            },
+
+            refresh: {
+                ...WEALTH_CONFIG.refresh
+            },
+
             features: {
                 ...WEALTH_CONFIG.features
             },
@@ -141,16 +159,18 @@ async function initializeWealthConfig() {
         });
 
         console.info(
-            `[josjis wealth] Configuration initialized. Central version: ${centralVersion.configVersion}.`
+            "[josjis wealth] Configuration initialized.",
+            {
+                centralVersion: centralVersion.configVersion,
+                chainId: centralConfig.network.chainId
+            }
         );
 
         return activeWealthConfig;
-
     })();
 
     try {
         return await initializationPromise;
-
     } catch (error) {
         activeWealthConfig = null;
 
@@ -160,7 +180,6 @@ async function initializeWealthConfig() {
         );
 
         throw error;
-
     } finally {
         initializationPromise = null;
     }
@@ -169,7 +188,7 @@ async function initializeWealthConfig() {
 export function getWealthConfig() {
     if (!activeWealthConfig) {
         throw new Error(
-            "Wealth configuration is not initialized. Await wealthConfigReady first."
+            "Wealth configuration is not initialized."
         );
     }
 
@@ -183,9 +202,8 @@ export function getWealthSetting(path, fallback = undefined) {
         return fallback;
     }
 
-    const value = path
-        .split(".")
-        .reduce((current, key) => {
+    const value = path.split(".").reduce(
+        (current, key) => {
             if (
                 current === null ||
                 typeof current !== "object" ||
@@ -195,7 +213,9 @@ export function getWealthSetting(path, fallback = undefined) {
             }
 
             return current[key];
-        }, config);
+        },
+        config
+    );
 
     return value === undefined ? fallback : value;
 }
