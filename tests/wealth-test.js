@@ -1,294 +1,261 @@
 /**
+ * JosJis Wealth browser tests.
+ * Runs in a browser without Node.js, npm, or a backend server.
+ */
 
-* JosJis Wealth Browser Test
-* 
-* Runs directly in the browser without Node.js,
-* npm, Vitest, or a backend server.
-  */
+(function () {
+    "use strict";
 
-const WealthTest = (() => {
-const results = [];
+    const results = [];
 
-function assert(condition, message) {
-    if (!condition) {
-        throw new Error(message);
-    }
-}
-
-function test(name, callback) {
-    try {
-        callback();
-
-        results.push({
-            name,
-            status: "PASS",
-            message: "Test completed successfully."
-        });
-    } catch (error) {
-        results.push({
-            name,
-            status: "FAIL",
-            message: error.message
-        });
-    }
-}
-
-function isValidEvmAddress(address) {
-    return (
-        typeof address === "string" &&
-        /^0x[a-fA-F0-9]{40}$/.test(address.trim())
-    );
-}
-
-function formatUnits(value, decimals) {
-    if (
-        !Number.isInteger(decimals) ||
-        decimals < 0 ||
-        decimals > 255
-    ) {
-        throw new Error("Invalid decimals.");
-    }
-
-    const amount = BigInt(value).toString();
-
-    if (decimals === 0) {
-        return amount;
-    }
-
-    const padded = amount.padStart(decimals + 1, "0");
-
-    const integerPart = padded.slice(0, -decimals);
-
-    const fractionalPart = padded
-        .slice(-decimals)
-        .replace(/0+$/, "");
-
-    return fractionalPart
-        ? `${integerPart}.${fractionalPart}`
-        : integerPart;
-}
-
-function testWalletValidation() {
-    const validAddress =
-        "0x1234567890123456789012345678901234567890";
-
-    test("Accepts a valid EVM wallet address", () => {
-        assert(
-            isValidEvmAddress(validAddress),
-            "Valid address was rejected."
-        );
-    });
-
-    test("Rejects an invalid wallet address", () => {
-        assert(
-            !isValidEvmAddress("invalid-address"),
-            "Invalid address was accepted."
-        );
-    });
-
-    test("Rejects an empty wallet address", () => {
-        assert(
-            !isValidEvmAddress(""),
-            "Empty address was accepted."
-        );
-    });
-
-    test("Rejects an incomplete wallet address", () => {
-        assert(
-            !isValidEvmAddress("0x123456"),
-            "Incomplete address was accepted."
-        );
-    });
-}
-
-function testAssetFormatting() {
-    test("Formats POL balance correctly", () => {
-        assert(
-            formatUnits("1000000000000000000", 18) === "1",
-            "POL formatting failed."
-        );
-    });
-
-    test("Formats JJS balance correctly", () => {
-        assert(
-            formatUnits("5000000000000000000", 18) === "5",
-            "JJS formatting failed."
-        );
-    });
-
-    test("Formats USDT0 balance correctly", () => {
-        assert(
-            formatUnits("1500000", 6) === "1.5",
-            "USDT0 formatting failed."
-        );
-    });
-
-    test("Rejects invalid decimal values", () => {
-        let rejected = false;
-
-        try {
-            formatUnits("1000", -1);
-        } catch {
-            rejected = true;
+    function assert(condition, message) {
+        if (!condition) {
+            throw new Error(message);
         }
+    }
 
-        assert(rejected, "Invalid decimals were accepted.");
-    });
-}
+    function addResult(name, callback) {
+        try {
+            callback();
 
-function testSecurity() {
-    test("Uses read-only configuration", () => {
-        const source = document.documentElement.innerHTML;
+            results.push({
+                name,
+                status: "PASS",
+                message: "Test completed successfully."
+            });
+        } catch (error) {
+            results.push({
+                name,
+                status: "FAIL",
+                message: error.message
+            });
+        }
+    }
 
+    function getApplicationDocument() {
+        const frame = document.getElementById("wealth-test-frame");
+
+        assert(frame, "Application test frame was not found.");
         assert(
-            source.includes("wealth"),
-            "Wealth page could not be identified."
-        );
-    });
-
-    test("Does not expose private key input fields", () => {
-        const sensitiveInputs = document.querySelectorAll(
-            'input[name*="private" i], ' +
-            'input[id*="private" i], ' +
-            'input[name*="seed" i], ' +
-            'input[id*="seed" i]'
+            frame.contentDocument,
+            "Application document is not accessible."
         );
 
-        assert(
-            sensitiveInputs.length === 0,
-            "Sensitive credential input fields were found."
-        );
-    });
+        return frame.contentDocument;
+    }
 
-    test("Does not contain transaction controls", () => {
-        const transactionButtons = Array.from(
-            document.querySelectorAll("button")
-        ).filter((button) => {
-            return /send transaction|sign transaction|transfer funds/i
-                .test(button.textContent);
-        });
+    function renderResults(container) {
+        const passed = results.filter(
+            (result) => result.status === "PASS"
+        ).length;
 
-        assert(
-            transactionButtons.length === 0,
-            "Transaction controls were found."
-        );
-    });
-}
+        const failed = results.filter(
+            (result) => result.status === "FAIL"
+        ).length;
 
-function testPageStructure() {
-    const requiredElements = [
-        "wallet-list",
-        "wallet-dialog",
-        "wallet-form",
-        "wallet-address"
-    ];
+        container.replaceChildren();
 
-    requiredElements.forEach((id) => {
-        test(`Checks page element: ${id}`, () => {
-            assert(
-                document.getElementById(id) !== null,
-                `Missing required element: ${id}`
-            );
-        });
-    });
-}
+        const summary = document.createElement("p");
 
-function renderResults(container) {
-    const passed = results.filter(
-        (result) => result.status === "PASS"
-    ).length;
+        summary.textContent =
+            `Total: ${results.length} | Passed: ${passed} | Failed: ${failed}`;
 
-    const failed = results.filter(
-        (result) => result.status === "FAIL"
-    ).length;
+        container.appendChild(summary);
 
-    container.replaceChildren();
+        results.forEach((result) => {
+            const item = document.createElement("section");
+            const title = document.createElement("strong");
+            const message = document.createElement("p");
 
-    const summary = document.createElement("div");
-
-    summary.className = "wealth-test-summary";
-
-    summary.textContent =
-        `Total: ${results.length} | ` +
-        `Passed: ${passed} | Failed: ${failed}`;
-
-    container.appendChild(summary);
-
-    results.forEach((result) => {
-        const item = document.createElement("div");
-
-        item.className =
-            result.status === "PASS"
+            item.className = result.status === "PASS"
                 ? "wealth-test-pass"
                 : "wealth-test-fail";
 
-        const title = document.createElement("strong");
+            title.textContent =
+                `${result.status} — ${result.name}`;
 
-        title.textContent =
-            `${result.status} — ${result.name}`;
+            message.textContent = result.message;
 
-        const message = document.createElement("p");
+            item.append(title, message);
+            container.appendChild(item);
+        });
+    }
 
-        message.textContent = result.message;
+    function testApplicationDocument() {
+        const appDocument = getApplicationDocument();
 
-        item.append(title, message);
+        addResult("Loads the actual JosJis Wealth page", () => {
+            assert(
+                appDocument.title.includes("JosJis Wealth"),
+                "The application page did not load."
+            );
+        });
 
-        container.appendChild(item);
-    });
-}
+        [
+            "wallet-list",
+            "wallet-dialog",
+            "wallet-form",
+            "wallet-address",
+            "wallet-count",
+            "network-count",
+            "asset-count"
+        ].forEach((id) => {
+            addResult(`Application contains #${id}`, () => {
+                assert(
+                    appDocument.getElementById(id),
+                    `Required application element #${id} was not found.`
+                );
+            });
+        });
 
-function run() {
-    results.length = 0;
+        addResult("Uses the public wallet address field", () => {
+            const addressInput =
+                appDocument.getElementById("wallet-address");
 
-    testWalletValidation();
-    testAssetFormatting();
-    testSecurity();
-    testPageStructure();
+            assert(addressInput, "Wallet address field was not found.");
 
-    return results;
-}
+            assert(
+                addressInput.type === "text",
+                "Wallet address field must be a text input."
+            );
 
-return {
-    run,
-    results: () => [...results],
-    renderResults
-};
+            assert(
+                addressInput.required,
+                "Wallet address field must be required."
+            );
+        });
 
+        addResult("Does not request private keys or recovery phrases", () => {
+            const sensitiveInputs = appDocument.querySelectorAll(
+                'input[name*="private" i], ' +
+                'input[id*="private" i], ' +
+                'input[name*="seed" i], ' +
+                'input[id*="seed" i], ' +
+                'input[name*="recovery" i], ' +
+                'input[id*="recovery" i]'
+            );
+
+            assert(
+                sensitiveInputs.length === 0,
+                "Sensitive credential input fields were found."
+            );
+        });
+
+        addResult("Does not expose transaction controls", () => {
+            const transactionControls = Array.from(
+                appDocument.querySelectorAll(
+                    "button, input[type='submit']"
+                )
+            ).filter((control) => {
+                return /send transaction|sign transaction|transfer funds/i
+                    .test(control.textContent || control.value || "");
+            });
+
+            assert(
+                transactionControls.length === 0,
+                "Transaction controls were found."
+            );
+        });
+
+        addResult("Displays read-only security messaging", () => {
+            const pageText = appDocument.body.textContent || "";
+
+            assert(
+                /read-only/i.test(pageText),
+                "Read-only security messaging was not found."
+            );
+
+            assert(
+                /never requests private keys/i.test(pageText),
+                "Private-key protection messaging was not found."
+            );
+        });
+
+        addResult("Loads the application JavaScript module", () => {
+            const appScript = appDocument.querySelector(
+                'script[type="module"][src*="assets/js/wealth.js"]'
+            );
+
+            assert(
+                appScript,
+                "The main wealth.js module was not included."
+            );
+        });
+    }
+
+    async function run() {
+        const status =
+            document.getElementById("wealth-test-status");
+
+        const container =
+            document.getElementById("wealth-test-results");
+
+        const frame =
+            document.getElementById("wealth-test-frame");
+
+        results.length = 0;
+
+        status.textContent = "Running browser tests...";
+
+        try {
+            if (
+                !frame.contentDocument ||
+                frame.contentDocument.readyState !== "complete"
+            ) {
+                await new Promise((resolve, reject) => {
+                    const timeout = window.setTimeout(() => {
+                        reject(
+                            new Error("Application page loading timed out.")
+                        );
+                    }, 20000);
+
+                    frame.addEventListener("load", () => {
+                        window.clearTimeout(timeout);
+                        resolve();
+                    }, { once: true });
+                });
+            }
+
+            testApplicationDocument();
+
+        } catch (error) {
+            results.push({
+                name: "Application test setup",
+                status: "FAIL",
+                message: error.message
+            });
+        }
+
+        renderResults(container);
+
+        const passed = results.filter(
+            (result) => result.status === "PASS"
+        ).length;
+
+        const failed = results.filter(
+            (result) => result.status === "FAIL"
+        ).length;
+
+        status.textContent =
+            `Tests finished. Passed: ${passed}. Failed: ${failed}.`;
+
+        console.info(
+            "[josjis wealth] Browser test results:",
+            results
+        );
+
+        return results;
+    }
+
+    window.WealthTest = {
+        run,
+        getResults: () => results.slice()
+    };
+
+    const runButton =
+        document.getElementById("run-wealth-tests");
+
+    if (runButton) {
+        runButton.addEventListener("click", run);
+    }
 })();
-
-window.WealthTest = WealthTest;
-
-function initializeWealthTestPage() {
-const runButton = document.getElementById(
-"run-wealth-tests"
-);
-
-const resultContainer = document.getElementById(
-    "wealth-test-results"
-);
-
-if (!runButton || !resultContainer) {
-    return;
-}
-
-runButton.addEventListener("click", () => {
-    const results = WealthTest.run();
-
-    WealthTest.renderResults(resultContainer);
-
-    console.info(
-        "[josjis wealth] Browser tests completed.",
-        results
-    );
-});
-
-}
-
-if (document.readyState === "loading") {
-document.addEventListener(
-"DOMContentLoaded",
-initializeWealthTestPage
-);
-} else {
-initializeWealthTestPage();
-}
