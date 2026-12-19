@@ -17,6 +17,7 @@
     --accent-bg: rgba(139, 156, 255, 0.12);
 
     --green: #55d6a0;
+    --red: #ff7c8b;
     --radius: 18px;
 }
 
@@ -48,6 +49,11 @@ button {
     cursor: pointer;
 }
 
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
 a {
     color: inherit;
     text-decoration: none;
@@ -70,6 +76,7 @@ a {
     padding: 30px 20px 24px;
     background: #0c1220;
     border-right: 1px solid var(--border);
+    transition: transform 0.25s ease;
 }
 
 .brand {
@@ -410,10 +417,12 @@ a {
 
 .metric-value {
     margin-top: 17px;
+    overflow-wrap: anywhere;
     font-size: clamp(24px, 2.5vw, 32px);
     font-weight: 700;
     line-height: 1.2;
     letter-spacing: -1px;
+    font-variant-numeric: tabular-nums;
 }
 
 .metric-foot {
@@ -519,6 +528,7 @@ a {
     align-items: center;
     justify-content: space-between;
     gap: 12px;
+    min-width: 0;
     padding: 12px;
     border: 1px solid var(--border);
     border-radius: 11px;
@@ -545,6 +555,69 @@ a {
     background: transparent;
     color: var(--text-soft);
     font-size: 10px;
+    transition: 0.2s ease;
+}
+
+.wallet-list li button:hover {
+    border-color: rgba(255, 124, 139, 0.4);
+    color: var(--red);
+}
+
+/* Live asset balances */
+
+.asset-balance-list {
+    display: grid;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.asset-balance-list > .muted-label {
+    padding: 12px 0;
+}
+
+.asset-balance-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: var(--bg-soft);
+    transition: border-color 0.2s ease;
+}
+
+.asset-balance-item:hover {
+    border-color: rgba(139, 156, 255, 0.3);
+}
+
+.asset-balance-information {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+}
+
+.asset-balance-information strong {
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.asset-balance-information small {
+    color: var(--muted);
+    font-size: 10px;
+    overflow-wrap: anywhere;
+}
+
+.asset-balance-amount {
+    max-width: 60%;
+    overflow-wrap: anywhere;
+    color: var(--accent-light);
+    font-size: 11px;
+    font-weight: 650;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
 }
 
 /* Allocation */
@@ -714,6 +787,12 @@ a {
     background: transparent;
     color: var(--text-soft);
     font-size: 21px;
+    transition: 0.2s ease;
+}
+
+.close-button:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text);
 }
 
 .dialog-copy {
@@ -739,6 +818,7 @@ a {
     background: var(--bg);
     color: var(--text);
     font-size: 12px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .wallet-dialog input:focus {
@@ -770,7 +850,20 @@ a {
     font-size: 11px;
 }
 
-/* Responsive */
+.form-message:empty {
+    display: none;
+}
+
+/* Focus accessibility */
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+/* Responsive: tablets */
 
 @media (max-width: 1100px) {
     .sidebar {
@@ -794,11 +887,12 @@ a {
     }
 }
 
+/* Responsive: mobile */
+
 @media (max-width: 700px) {
     .sidebar {
         width: 250px;
         transform: translateX(-100%);
-        transition: transform 0.25s ease;
         box-shadow: 15px 0 40px rgba(0, 0, 0, 0.25);
     }
 
@@ -821,6 +915,7 @@ a {
         display: grid;
         width: 35px;
         height: 35px;
+        flex-shrink: 0;
         place-items: center;
         border: 1px solid var(--border);
         border-radius: 9px;
@@ -921,6 +1016,10 @@ a {
         margin-bottom: 17px;
     }
 
+    .asset-balance-item {
+        padding: 12px;
+    }
+
     .footer {
         align-items: flex-start;
         flex-direction: column;
@@ -928,6 +1027,8 @@ a {
         font-size: 9px;
     }
 }
+
+/* Responsive: small mobile */
 
 @media (max-width: 380px) {
     .main-content {
@@ -953,5 +1054,24 @@ a {
 
     .status-pill {
         font-size: 8px;
+    }
+
+    .asset-balance-item {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .asset-balance-amount {
+        max-width: 100%;
+        text-align: left;
+    }
+
+    .wallet-dialog form {
+        padding: 19px;
+    }
+
+    .dialog-actions {
+        flex-wrap: wrap;
     }
 }
