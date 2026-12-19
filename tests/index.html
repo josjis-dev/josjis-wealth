@@ -3,17 +3,59 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#090d18">
     <title>JosJis Wealth Browser Tests</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 2rem;
+        }
+
+        #wealth-test-results {
+            margin-top: 1.5rem;
+        }
+
+        .wealth-test-pass {
+            color: #16803c;
+        }
+
+        .wealth-test-fail {
+            color: #c62828;
+        }
+
+        #wealth-test-frame {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            left: -10000px;
+            border: 0;
+        }
+    </style>
 </head>
 <body>
-    <h1>JosJis Wealth Tests</h1>
+    <main>
+        <h1>JosJis Wealth Tests</h1>
 
-    <button id="run-wealth-tests" type="button">
-        Run Tests
-    </button>
+        <p>Browser tests for the JosJis Wealth application.</p>
 
-    <div id="wealth-test-results"></div>
+        <button id="run-wealth-tests" type="button">
+            Run Tests
+        </button>
 
-    <script src="./wealth.test.js"></script>
+        <p id="wealth-test-status" role="status">
+            Tests have not run yet.
+        </p>
+
+        <div id="wealth-test-results" aria-live="polite"></div>
+
+        <iframe
+            id="wealth-test-frame"
+            src="../index.html"
+            title="JosJis Wealth application under test"
+        ></iframe>
+    </main>
+
+    <script src="./wealth-test.js"></script>
 </body>
 </html>
