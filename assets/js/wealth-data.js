@@ -1,4 +1,3 @@
-
 import { Token } from "https://josjis.dev/assets/js/core/index.js";
 
 const DEFAULT_CONCURRENCY = 3;
@@ -44,22 +43,18 @@ function normalizeWallets(wallets) {
 }
 
 function toBigInt(value) {
-    try {
-        if (typeof value === "bigint") {
-            return value;
-        }
-
-        if (
-            typeof value === "string" &&
-            /^\d+$/.test(value)
-        ) {
-            return BigInt(value);
-        }
-
-        throw new Error("Invalid raw balance.");
-    } catch {
-        throw new Error("Unable to process raw balance.");
+    if (typeof value === "bigint") {
+        return value;
     }
+
+    if (
+        typeof value === "string" &&
+        /^\d+$/.test(value)
+    ) {
+        return BigInt(value);
+    }
+
+    throw new Error("Unable to process raw balance.");
 }
 
 function formatUnits(value, decimals) {
@@ -79,6 +74,7 @@ function formatUnits(value, decimals) {
 
     const padded = amount.padStart(decimals + 1, "0");
     const integerPart = padded.slice(0, -decimals);
+
     const fractionalPart = padded
         .slice(-decimals)
         .replace(/0+$/, "");
@@ -91,7 +87,8 @@ function formatUnits(value, decimals) {
 function getErrorMessage(error) {
     if (
         error &&
-        typeof error.message === "string"
+        typeof error.message === "string" &&
+        error.message.trim()
     ) {
         return error.message;
     }
@@ -168,6 +165,44 @@ async function loadAssetMetadata(assetNames) {
     return metadata;
 }
 
+function getBalanceStatus(balances) {
+    const entries = Object.values(balances);
+
+    let successfulAssets = 0;
+    let failedAssets = 0;
+
+    entries.forEach((balance) => {
+        if (
+            balance &&
+            !balance.error &&
+            balance.raw !== undefined
+        ) {
+            try {
+                toBigInt(balance.raw);
+                successfulAssets++;
+            } catch {
+                failedAssets++;
+            }
+        } else {
+            failedAssets++;
+        }
+    });
+
+    let status = "error";
+
+    if (successfulAssets > 0 && failedAssets === 0) {
+        status = "success";
+    } else if (successfulAssets > 0) {
+        status = "partial";
+    }
+
+    return {
+        status,
+        successfulAssets,
+        failedAssets
+    };
+}
+
 async function loadWalletBalances(wallet) {
     const balances = await Token.getAllBalances(
         wallet.address
@@ -181,10 +216,13 @@ async function loadWalletBalances(wallet) {
         throw new Error("Invalid wallet balance response.");
     }
 
+    const balanceStatus = getBalanceStatus(balances);
+
     return {
         id: wallet.id,
         address: wallet.address,
-        balances
+        balances,
+        ...balanceStatus
     };
 }
 
@@ -202,7 +240,9 @@ function aggregateBalances(
             assets[assetName] = {
                 symbol: assetName,
                 error: assetMetadata.error,
-                status: "unavailable"
+                status: "unavailable",
+                successfulWallets: 0,
+                failedWallets: walletResults.length
             };
 
             continue;
@@ -240,6 +280,14 @@ function aggregateBalances(
 
         const decimals = assetMetadata.decimals;
 
+        let status = "success";
+
+        if (successfulWallets === 0) {
+            status = "unavailable";
+        } else if (failedWallets > 0) {
+            status = "partial";
+        }
+
         assets[assetName] = {
             name: assetMetadata.name,
             symbol: assetMetadata.symbol,
@@ -250,9 +298,7 @@ function aggregateBalances(
             formatted: formatUnits(totalRaw, decimals),
             successfulWallets,
             failedWallets,
-            status: failedWallets > 0
-                ? "partial"
-                : "success"
+            status
         };
     }
 
@@ -296,6 +342,7 @@ export async function loadWealthData(
             summary: {
                 walletCount: 0,
                 successfulWallets: 0,
+                partialWallets: 0,
                 failedWallets: 0,
                 assetCount: 0
             },
@@ -326,10 +373,7 @@ export async function loadWealthData(
             };
         }
 
-        return {
-            ...result.value,
-            status: "success"
-        };
+        return result.value;
     });
 
     const assets = aggregateBalances(
@@ -338,12 +382,17 @@ export async function loadWealthData(
         metadata
     );
 
-    const successfulWallets = walletResults.filter(
-        (result) => result.status === "fulfilled"
+    const successfulWallets = walletData.filter(
+        (wallet) => wallet.status === "success"
     ).length;
 
-    const failedWallets =
-        normalizedWallets.length - successfulWallets;
+    const partialWallets = walletData.filter(
+        (wallet) => wallet.status === "partial"
+    ).length;
+
+    const failedWallets = walletData.filter(
+        (wallet) => wallet.status === "error"
+    ).length;
 
     return {
         wallets: walletData,
@@ -351,6 +400,7 @@ export async function loadWealthData(
         summary: {
             walletCount: normalizedWallets.length,
             successfulWallets,
+            partialWallets,
             failedWallets,
             assetCount: assetNames.length
         },
