@@ -1,4 +1,9 @@
 
+import {
+    wealthConfigReady,
+    getWealthConfig
+} from "./wealth-config.js";
+
 const walletState = {
     wallets: []
 };
@@ -51,7 +56,6 @@ function renderWallets() {
 
     walletState.wallets.forEach((wallet) => {
         const item = document.createElement("li");
-
         const information = document.createElement("div");
 
         const address = document.createElement("strong");
@@ -89,7 +93,8 @@ function addWallet(address) {
     );
 
     if (existingWallet) {
-        elements.formMessage.textContent = "This wallet is already in your workspace.";
+        elements.formMessage.textContent =
+            "This wallet is already in your workspace.";
         return false;
     }
 
@@ -165,4 +170,40 @@ function initializePage() {
     renderWallets();
 }
 
-initializePage();
+async function bootstrapWealth() {
+    try {
+        await wealthConfigReady;
+
+        const config = getWealthConfig();
+
+        if (
+            config.security.readOnly !== true ||
+            config.security.allowTransactions !== false
+        ) {
+            throw new Error(
+                "JosJis Wealth security configuration is invalid."
+            );
+        }
+
+        console.info(
+            "[josjis wealth] Central configuration loaded.",
+            {
+                configVersion: config.central.configVersion,
+                chainId: config.central.network.chainId,
+                readOnly: config.security.readOnly
+            }
+        );
+
+        initializePage();
+
+    } catch (error) {
+        console.error(
+            "[josjis wealth] Application initialization failed:",
+            error
+        );
+
+        initializePage();
+    }
+}
+
+bootstrapWealth();
