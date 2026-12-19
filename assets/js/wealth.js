@@ -31,6 +31,8 @@ const elements = {
     walletList: document.getElementById("wallet-list"),
     walletEmpty: document.getElementById("wallet-empty"),
     walletCount: document.getElementById("wallet-count"),
+    networkCount: document.getElementById("network-count"),
+    assetCount: document.getElementById("asset-count"),
     formMessage: document.getElementById("form-message"),
     currentYear: document.getElementById("current-year"),
 
@@ -43,9 +45,7 @@ const elements = {
 
     totalWealthFoot: document.querySelector(
         ".metric-primary .metric-foot"
-    ),
-
-    metricCards: document.querySelectorAll(".metric-card")
+    )
 };
 
 let wealthConfig = null;
@@ -123,6 +123,26 @@ function getWalletData(walletId) {
     );
 }
 
+function getWalletStatusText(wallet) {
+    if (walletState.isLoading) {
+        return "Loading Polygon balances...";
+    }
+
+    if (!wallet) {
+        return "Waiting for balance data...";
+    }
+
+    if (wallet.status === "success") {
+        return "Polygon wallet · All balances loaded";
+    }
+
+    if (wallet.status === "partial") {
+        return "Polygon wallet · Some balances unavailable";
+    }
+
+    return "Polygon wallet · Balance loading failed";
+}
+
 function renderWallets() {
     elements.walletList.replaceChildren();
 
@@ -141,20 +161,10 @@ function renderWallets() {
 
         const walletData = getWalletData(wallet.id);
 
-        let statusText = "Waiting for balance data...";
-
-        if (walletState.isLoading) {
-            statusText = "Loading Polygon balances...";
-        } else if (walletData?.status === "success") {
-            statusText = "Polygon wallet · Balance loaded";
-        } else if (walletData?.status === "error") {
-            statusText = "Unable to load wallet balances";
-        }
-
         const network = createElement(
             "small",
             "",
-            statusText
+            getWalletStatusText(walletData)
         );
 
         const removeButton = createElement(
@@ -221,20 +231,29 @@ function renderAssets() {
             asset.symbol || asset.name || "Unknown asset"
         );
 
+        let detailText = "Balance unavailable";
+        let amountText = "Unavailable";
+
+        if (asset.status === "success") {
+            detailText = "Loaded from all tracked wallets";
+            amountText = `${asset.formatted} ${asset.symbol}`;
+        } else if (asset.status === "partial") {
+            detailText =
+                `${asset.successfulWallets} of ${walletState.wallets.length} wallets loaded`;
+
+            amountText = `${asset.formatted} ${asset.symbol}`;
+        }
+
         const details = createElement(
             "small",
             "",
-            asset.status === "unavailable"
-                ? "Asset data unavailable"
-                : `${asset.successfulWallets} wallet(s) loaded`
+            detailText
         );
 
         const amount = createElement(
             "strong",
             "asset-balance-amount",
-            asset.status === "unavailable"
-                ? "Unavailable"
-                : `${asset.formatted} ${asset.symbol}`
+            amountText
         );
 
         information.append(symbol, details);
@@ -258,24 +277,14 @@ function updatePortfolioSummary(summary) {
             "USD valuation requires a trusted price feed.";
     }
 
-    const trackedAssetCard = elements.metricCards[3];
+    if (elements.networkCount) {
+        elements.networkCount.textContent = "1";
+    }
 
-    if (trackedAssetCard) {
-        const value = trackedAssetCard.querySelector(
-            ".metric-value"
+    if (elements.assetCount) {
+        elements.assetCount.textContent = String(
+            summary.assetCount
         );
-
-        const foot = trackedAssetCard.querySelector(
-            ".metric-foot"
-        );
-
-        if (value) {
-            value.textContent = String(summary.assetCount);
-        }
-
-        if (foot) {
-            foot.textContent = "Supported Polygon assets";
-        }
     }
 }
 
@@ -283,6 +292,23 @@ function updateDataStatus(message) {
     if (dataStatusElement) {
         dataStatusElement.textContent = message;
     }
+}
+
+function renderFailedWallets(message) {
+    walletState.walletData = walletState.wallets.map(
+        (wallet) => ({
+            id: wallet.id,
+            address: wallet.address,
+            status: "error",
+            error: message,
+            balances: {}
+        })
+    );
+
+    walletState.assets = {};
+
+    renderWallets();
+    renderAssets();
 }
 
 async function refreshWealthData() {
@@ -299,6 +325,10 @@ async function refreshWealthData() {
         updateDataStatus(
             "Add a public wallet address to load balances."
         );
+
+        if (elements.assetCount) {
+            elements.assetCount.textContent = "—";
+        }
 
         return;
     }
@@ -329,15 +359,30 @@ async function refreshWealthData() {
         updatePortfolioSummary(result.summary);
 
         const successful = result.summary.successfulWallets;
+        const partial = result.summary.partialWallets;
         const failed = result.summary.failedWallets;
 
+        const statusParts = [];
+
+        if (successful > 0) {
+            statusParts.push(`${successful} wallet(s) fully loaded`);
+        }
+
+        if (partial > 0) {
+            statusParts.push(`${partial} wallet(s) partially loaded`);
+        }
+
         if (failed > 0) {
+            statusParts.push(`${failed} wallet(s) failed`);
+        }
+
+        if (statusParts.length === 0) {
             updateDataStatus(
-                `${successful} wallet(s) loaded. ${failed} wallet(s) could not be read.`
+                "No wallet balances could be retrieved."
             );
         } else {
             updateDataStatus(
-                `Balances updated successfully · ${new Date(
+                `${statusParts.join(" · ")} · Updated ${new Date(
                     result.lastUpdated
                 ).toLocaleString()}`
             );
@@ -350,11 +395,11 @@ async function refreshWealthData() {
 
         walletState.isLoading = false;
 
-        renderWallets();
+        const message =
+            error?.message || "Unable to load wallet data.";
 
-        updateDataStatus(
-            error.message || "Unable to load wallet data."
-        );
+        renderFailedWallets(message);
+        updateDataStatus(message);
 
         console.error(
             "[josjis wealth] Balance loading failed:",
@@ -379,7 +424,7 @@ function addWallet(address) {
     }
 
     walletState.wallets.push({
-        id: crypto.randomUUID(),
+        id: normalizedAddress,
         address
     });
 
@@ -467,12 +512,13 @@ function initializePage() {
     initializeAssetContainer();
     initializeNavigation();
     initializeWalletControls();
+
     renderWallets();
     renderAssets();
 
     if (wealthConfig) {
         const networkName =
-            wealthConfig.central.network.name || "Polygon";
+            wealthConfig.central.network.name || "Polygon Mainnet";
 
         updateDataStatus(
             `Ready to read public wallet balances on ${networkName}.`
@@ -495,6 +541,12 @@ async function bootstrapWealth() {
             );
         }
 
+        if (Number(wealthConfig.central.network.chainId) !== 137) {
+            throw new Error(
+                "JosJis Wealth currently supports Polygon Mainnet only."
+            );
+        }
+
         console.info(
             "[josjis wealth] Central configuration loaded.",
             {
@@ -513,6 +565,11 @@ async function bootstrapWealth() {
         console.error(
             "[josjis wealth] Application initialization failed:",
             error
+        );
+
+        document.body.setAttribute(
+            "data-configuration-error",
+            "true"
         );
     }
 
