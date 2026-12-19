@@ -3,25 +3,157 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#090d18">
-    <title>JosJis Wealth Browser Tests</title>
+    <meta name="theme-color" content="#17130a">
+
+    <title>JosJis Wealth Test</title>
 
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
+            margin: 0;
+            padding: 20px 14px;
+            min-height: 100vh;
+            background: linear-gradient(145deg, #171717, #302000);
+            color: white;
             font-family: Arial, sans-serif;
-            margin: 2rem;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: auto;
+        }
+
+        header {
+            text-align: center;
+            margin: 20px 0 28px;
+        }
+
+        .logo {
+            width: 75px;
+            height: 75px;
+            object-fit: contain;
+            border-radius: 50%;
+        }
+
+        h1 {
+            margin: 12px 0 5px;
+            color: #f5bd42;
+            font-size: 26px;
+        }
+
+        .subtitle {
+            color: #aaa;
+            font-size: 13px;
+        }
+
+        .card {
+            background: #242424;
+            border: 1px solid #414141;
+            border-radius: 13px;
+            padding: 16px;
+            margin-bottom: 14px;
+        }
+
+        .card h2 {
+            margin: 0 0 14px;
+            font-size: 16px;
+            color: #f5bd42;
+        }
+
+        .description {
+            color: #aaa;
+            font-size: 13px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        button {
+            width: 100%;
+            border: none;
+            border-radius: 9px;
+            padding: 13px;
+            background: #e5a928;
+            color: #17130a;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        button:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .status {
+            color: #f5bd42;
+            font-size: 13px;
+            line-height: 1.7;
+            margin: 12px 0 0;
+        }
+
+        .status:empty {
+            display: none;
         }
 
         #wealth-test-results {
-            margin-top: 1.5rem;
+            font-size: 13px;
+            line-height: 1.7;
         }
 
-        .wealth-test-pass {
-            color: #16803c;
+        #wealth-test-results > p {
+            color: #f5bd42;
+            font-weight: bold;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #383838;
         }
 
+        .wealth-test-pass,
         .wealth-test-fail {
-            color: #c62828;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            padding: 11px 0;
+            border-bottom: 1px solid #383838;
+        }
+
+        .wealth-test-pass:last-child,
+        .wealth-test-fail:last-child {
+            border-bottom: none;
+        }
+
+        .wealth-test-pass strong {
+            color: #42d392;
+        }
+
+        .wealth-test-fail strong {
+            color: #ff6969;
+        }
+
+        .wealth-test-pass p,
+        .wealth-test-fail p {
+            color: #aaa;
+            font-size: 12px;
+            margin: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .note {
+            color: #999;
+            font-size: 12px;
+            line-height: 1.6;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .footer {
+            text-align: center;
+            color: #777;
+            font-size: 11px;
+            margin-top: 25px;
         }
 
         #wealth-test-frame {
@@ -33,28 +165,102 @@
         }
     </style>
 </head>
+
 <body>
-    <main>
-        <h1>JosJis Wealth Tests</h1>
+    <div class="container">
 
-        <p>Browser tests for the JosJis Wealth application.</p>
+        <header>
+            <img
+                src="https://josjis.dev/assets/images/josjis-logo-circle.png"
+                class="logo"
+                alt="JosJis Logo"
+            >
 
-        <button id="run-wealth-tests" type="button">
-            Run Tests
-        </button>
+            <h1>JosJis Wealth Test</h1>
 
-        <p id="wealth-test-status" role="status">
-            Tests have not run yet.
+            <div class="subtitle">
+                Wealth Application Diagnostic Dashboard
+            </div>
+        </header>
+
+        <div class="card">
+            <h2>Test Controls</h2>
+
+            <p class="description">
+                Run browser diagnostics to inspect the JosJis Wealth
+                application structure and read-only security indicators.
+            </p>
+
+            <button id="run-wealth-tests" type="button">
+                RUN WEALTH TEST
+            </button>
+
+            <p
+                id="wealth-test-status"
+                class="status"
+                role="status"
+            >
+                Waiting for test execution...
+            </p>
+        </div>
+
+        <div class="card">
+            <h2>Test Results</h2>
+
+            <div id="wealth-test-results">
+                <p>Waiting for test execution...</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Test Environment</h2>
+
+            <div class="test-item">
+                <p class="description">
+                    Application
+                </p>
+                <p class="status">JosJis Wealth</p>
+            </div>
+
+            <div class="test-item">
+                <p class="description">
+                    Test Environment
+                </p>
+                <p class="status">Browser</p>
+            </div>
+
+            <div class="test-item">
+                <p class="description">
+                    Blockchain
+                </p>
+                <p class="status">Polygon Mainnet</p>
+            </div>
+
+            <div class="test-item">
+                <p class="description">
+                    Execution
+                </p>
+                <p class="status">Client-side</p>
+            </div>
+        </div>
+
+        <p class="note">
+            Read-only diagnostic page. No wallet connection,
+            private keys, seed phrases, token transfers,
+            approvals, or blockchain transactions are required.
         </p>
 
-        <div id="wealth-test-results" aria-live="polite"></div>
+        <div class="footer">
+            JosJis Ecosystem · Wealth Diagnostics
+        </div>
 
-        <iframe
-            id="wealth-test-frame"
-            src="../index.html"
-            title="JosJis Wealth application under test"
-        ></iframe>
-    </main>
+    </div>
+
+    <iframe
+        id="wealth-test-frame"
+        src="../index.html"
+        title="JosJis Wealth application under test"
+    ></iframe>
 
     <script src="./wealth-test.js"></script>
 </body>
