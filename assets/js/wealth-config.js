@@ -1,0 +1,210 @@
+
+import {
+    configReady,
+    getConfig,
+    getConfigVersion,
+    getLoaderVersion
+} from "https://josjis.dev/config/config-loader.js";
+
+const WEALTH_CONFIG = {
+    product: {
+        name: "JosJis Wealth",
+        tagline: "Your Digital Wealth. One Clear View.",
+        environment: "production"
+    },
+
+    security: {
+        readOnly: true,
+        allowTransactions: false,
+        requirePrivateKeys: false,
+        requireSeedPhrase: false
+    },
+
+    features: {
+        multiWallet: true,
+        portfolioOverview: true,
+        assetAllocation: true,
+        wealthHistory: false,
+        wealthReports: false,
+        riskIntelligence: false
+    }
+};
+
+let activeWealthConfig = null;
+let initializationPromise = null;
+
+function deepFreeze(value) {
+    if (
+        value === null ||
+        typeof value !== "object" ||
+        Object.isFrozen(value)
+    ) {
+        return value;
+    }
+
+    Object.freeze(value);
+
+    Object.values(value).forEach((item) => {
+        deepFreeze(item);
+    });
+
+    return value;
+}
+
+function validateCentralConfig(config) {
+    if (!config || typeof config !== "object") {
+        throw new Error("Central configuration is unavailable.");
+    }
+
+    if (
+        !config.app ||
+        typeof config.app.websiteUrl !== "string"
+    ) {
+        throw new Error("Central application configuration is invalid.");
+    }
+
+    if (
+        !config.network ||
+        !Number.isInteger(config.network.chainId) ||
+        !config.network.nativeCurrency
+    ) {
+        throw new Error("Central network configuration is invalid.");
+    }
+
+    if (
+        !config.rpc ||
+        !Array.isArray(config.rpc.endpoints)
+    ) {
+        throw new Error("Central RPC configuration is invalid.");
+    }
+
+    const enabledEndpoints = config.rpc.endpoints.filter(
+        (endpoint) =>
+            endpoint.enabled === true &&
+            typeof endpoint.url === "string" &&
+            endpoint.url.trim() !== ""
+    );
+
+    if (enabledEndpoints.length === 0) {
+        throw new Error("No enabled RPC endpoint is available.");
+    }
+
+    if (
+        !config.tokens ||
+        typeof config.tokens !== "object"
+    ) {
+        throw new Error("Central token configuration is invalid.");
+    }
+
+    return true;
+}
+
+async function initializeWealthConfig() {
+    if (activeWealthConfig) {
+        return activeWealthConfig;
+    }
+
+    if (initializationPromise) {
+        return initializationPromise;
+    }
+
+    initializationPromise = (async () => {
+        await configReady;
+
+        const centralConfig = getConfig();
+        const centralVersion = getConfigVersion();
+
+        validateCentralConfig(centralConfig);
+
+        activeWealthConfig = deepFreeze({
+            product: {
+                ...WEALTH_CONFIG.product,
+                websiteUrl: centralConfig.app.websiteUrl
+            },
+
+            security: {
+                ...WEALTH_CONFIG.security
+            },
+
+            features: {
+                ...WEALTH_CONFIG.features
+            },
+
+            central: {
+                configVersion: centralVersion.configVersion,
+                loaderVersion: getLoaderVersion(),
+                network: centralConfig.network,
+                rpc: centralConfig.rpc,
+                tokens: centralConfig.tokens,
+                dependencies: centralConfig.dependencies
+            }
+        });
+
+        console.info(
+            `[josjis wealth] Configuration initialized. Central version: ${centralVersion.configVersion}.`
+        );
+
+        return activeWealthConfig;
+
+    })();
+
+    try {
+        return await initializationPromise;
+
+    } catch (error) {
+        activeWealthConfig = null;
+
+        console.error(
+            "[josjis wealth] Configuration initialization failed:",
+            error
+        );
+
+        throw error;
+
+    } finally {
+        initializationPromise = null;
+    }
+}
+
+export function getWealthConfig() {
+    if (!activeWealthConfig) {
+        throw new Error(
+            "Wealth configuration is not initialized. Await wealthConfigReady first."
+        );
+    }
+
+    return activeWealthConfig;
+}
+
+export function getWealthSetting(path, fallback = undefined) {
+    const config = getWealthConfig();
+
+    if (typeof path !== "string" || !path.trim()) {
+        return fallback;
+    }
+
+    const value = path
+        .split(".")
+        .reduce((current, key) => {
+            if (
+                current === null ||
+                typeof current !== "object" ||
+                !Object.prototype.hasOwnProperty.call(current, key)
+            ) {
+                return undefined;
+            }
+
+            return current[key];
+        }, config);
+
+    return value === undefined ? fallback : value;
+}
+
+export const wealthConfigReady = initializeWealthConfig();
+
+export default {
+    initializeWealthConfig,
+    getWealthConfig,
+    getWealthSetting,
+    wealthConfigReady
+};
