@@ -1,0 +1,357 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#090d18">
+    <meta name="description" content="JosJis Wealth brings your digital assets into one clear view.">
+
+    <title>JosJis Wealth — Your Digital Wealth</title>
+
+    <link rel="icon" href="https://josjis.dev/assets/images/josjis-logo-circle.png">
+    <link rel="stylesheet" href="./assets/css/wealth.css">
+
+    <script type="module" src="./assets/js/wealth.js"></script>
+</head>
+
+<body>
+    <div class="app-shell">
+
+        <aside class="sidebar" id="sidebar">
+
+            <a class="brand" href="./">
+                <img
+                    src="https://josjis.dev/assets/images/josjis-logo-circle.png"
+                    alt="josjis"
+                    class="brand-logo"
+                >
+
+                <span>
+                    <strong>josjis</strong>
+                    <small>WEALTH</small>
+                </span>
+            </a>
+
+            <div class="workspace-label">WORKSPACE</div>
+
+            <nav class="main-nav" aria-label="Main navigation">
+                <a class="nav-link active" href="#overview">Overview</a>
+                <a class="nav-link" href="#wallets">Wallets</a>
+                <a class="nav-link" href="#assets">Assets</a>
+                <a class="nav-link" href="#analytics">Analytics</a>
+                <a class="nav-link" href="#reports">Reports</a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="security-note">
+                    <span class="security-dot"></span>
+                    Read-only by design
+                </div>
+
+                <a
+                    class="sidebar-link"
+                    href="https://josjis.dev/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    josjis.dev ↗
+                </a>
+            </div>
+
+        </aside>
+
+        <main class="main-content" id="overview">
+
+            <header class="topbar">
+
+                <button
+                    class="mobile-menu"
+                    id="mobile-menu"
+                    type="button"
+                    aria-label="Toggle navigation"
+                >
+                    ☰
+                </button>
+
+                <div class="breadcrumb">
+                    Workspace <span>/</span> Overview
+                </div>
+
+                <div class="topbar-actions">
+                    <span class="status-pill">
+                        <span></span>
+                        Preview workspace
+                    </span>
+
+                    <div class="avatar">JW</div>
+                </div>
+
+            </header>
+
+            <section class="page-heading">
+
+                <div>
+                    <p class="eyebrow">WEALTH INTELLIGENCE</p>
+
+                    <h1>
+                        Your digital wealth.<br>
+                        <span>One clear view.</span>
+                    </h1>
+
+                    <p class="heading-copy">
+                        A unified perspective across your wallets and digital assets.
+                    </p>
+                </div>
+
+                <button class="primary-button" id="add-wallet-button" type="button">
+                    + Add wallet
+                </button>
+
+            </section>
+
+            <section class="notice">
+                <span class="notice-mark">i</span>
+
+                <p>
+                    <strong>Preview workspace.</strong>
+                    Portfolio figures are illustrative and are not live market or wallet data.
+                </p>
+
+                <span class="preview-tag">SAMPLE DATA</span>
+            </section>
+
+            <section class="metrics-grid">
+
+                <article class="metric-card metric-primary">
+                    <div class="metric-top">
+                        <span>Total digital wealth</span>
+                        <span class="metric-symbol">◈</span>
+                    </div>
+
+                    <div class="metric-value">$—</div>
+
+                    <div class="metric-foot">
+                        Connect wallet data to see your total value
+                    </div>
+                </article>
+
+                <article class="metric-card">
+                    <div class="metric-top">
+                        <span>Connected wallets</span>
+                        <span class="metric-symbol">▣</span>
+                    </div>
+
+                    <div class="metric-value" id="wallet-count">0</div>
+
+                    <div class="metric-foot">
+                        Wallets in this workspace
+                    </div>
+                </article>
+
+                <article class="metric-card">
+                    <div class="metric-top">
+                        <span>Tracked networks</span>
+                        <span class="metric-symbol">⌘</span>
+                    </div>
+
+                    <div class="metric-value">—</div>
+
+                    <div class="metric-foot">
+                        Multi-chain coverage is coming
+                    </div>
+                </article>
+
+                <article class="metric-card">
+                    <div class="metric-top">
+                        <span>Tracked assets</span>
+                        <span class="metric-symbol">◇</span>
+                    </div>
+
+                    <div class="metric-value">—</div>
+
+                    <div class="metric-foot">
+                        Asset discovery is coming
+                    </div>
+                </article>
+
+            </section>
+
+            <section class="content-grid">
+
+                <article class="panel wallet-panel" id="wallets">
+
+                    <div class="panel-heading">
+                        <div>
+                            <p class="eyebrow">YOUR ACCOUNTS</p>
+                            <h2>Wallet overview</h2>
+                        </div>
+
+                        <button class="text-button" id="panel-add-wallet" type="button">
+                            + Add wallet
+                        </button>
+                    </div>
+
+                    <div class="empty-state" id="wallet-empty">
+                        <div class="empty-icon">▣</div>
+
+                        <h3>Your wallet overview starts here</h3>
+
+                        <p>
+                            Add a public wallet address to prepare your unified portfolio workspace.
+                        </p>
+
+                        <button class="secondary-button" id="empty-add-wallet" type="button">
+                            Add your first wallet
+                        </button>
+                    </div>
+
+                    <ul class="wallet-list" id="wallet-list" aria-live="polite"></ul>
+
+                </article>
+
+                <article class="panel allocation-panel" id="assets">
+
+                    <div class="panel-heading">
+                        <div>
+                            <p class="eyebrow">PORTFOLIO BREAKDOWN</p>
+                            <h2>Asset allocation</h2>
+                        </div>
+
+                        <span class="muted-label">Awaiting data</span>
+                    </div>
+
+                    <div class="allocation-empty">
+                        <div class="donut-placeholder">
+                            <span>—</span>
+                        </div>
+
+                        <p>
+                            Asset allocation will appear when wallet balances and token prices are available.
+                        </p>
+                    </div>
+
+                </article>
+
+            </section>
+
+            <section class="bottom-grid">
+
+                <article class="panel" id="analytics">
+
+                    <div class="panel-heading">
+                        <div>
+                            <p class="eyebrow">PERFORMANCE</p>
+                            <h2>Wealth history</h2>
+                        </div>
+
+                        <span class="muted-label">Not available yet</span>
+                    </div>
+
+                    <div class="chart-placeholder">
+                        <div class="chart-lines">
+                            <i></i>
+                            <i></i>
+                            <i></i>
+                            <i></i>
+                        </div>
+
+                        <div class="chart-message">
+                            Portfolio history will be shown here
+                        </div>
+                    </div>
+
+                </article>
+
+                <article class="panel" id="reports">
+
+                    <div class="panel-heading">
+                        <div>
+                            <p class="eyebrow">INTELLIGENCE</p>
+                            <h2>Wealth insights</h2>
+                        </div>
+                    </div>
+
+                    <div class="insight-placeholder">
+                        <span class="insight-icon">✧</span>
+
+                        <div>
+                            <strong>Your insights are being prepared</strong>
+
+                            <p>
+                                Risk indicators, portfolio concentration, and wealth reports will be introduced in a later release.
+                            </p>
+                        </div>
+                    </div>
+
+                </article>
+
+            </section>
+
+            <footer class="footer">
+                <span>
+                    © <span id="current-year"></span> josjis. All rights reserved.
+                </span>
+
+                <span>
+                    Non-custodial · Read-only monitoring · No private keys required
+                </span>
+            </footer>
+
+        </main>
+
+    </div>
+
+    <dialog class="wallet-dialog" id="wallet-dialog">
+
+        <form method="dialog" id="wallet-form">
+
+            <div class="dialog-heading">
+                <div>
+                    <p class="eyebrow">WALLET WORKSPACE</p>
+                    <h2>Add a wallet</h2>
+                </div>
+
+                <button class="close-button" value="cancel" aria-label="Close dialog">
+                    ×
+                </button>
+            </div>
+
+            <p class="dialog-copy">
+                Add a public wallet address. Never enter a private key or recovery phrase.
+            </p>
+
+            <label for="wallet-address">Public wallet address</label>
+
+            <input
+                id="wallet-address"
+                name="wallet-address"
+                type="text"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="0x..."
+                required
+            >
+
+            <p class="field-hint">
+                This preview only records the address in the current page session. It does not fetch balances yet.
+            </p>
+
+            <div class="dialog-actions">
+                <button class="secondary-button" value="cancel">
+                    Cancel
+                </button>
+
+                <button class="primary-button" id="save-wallet" type="submit">
+                    Add to workspace
+                </button>
+            </div>
+
+            <p class="form-message" id="form-message" role="status"></p>
+
+        </form>
+
+    </dialog>
+
+</body>
+</html>
