@@ -1,4 +1,4 @@
-import { Token } from "https://josjis.dev/assets/js/core/index.js";
+import { Token } from "https://code.josjis.dev/core/public/token.js";
 
 const DEFAULT_CONCURRENCY = 3;
 
