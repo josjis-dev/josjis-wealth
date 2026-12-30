@@ -19,7 +19,7 @@ The platform is designed around transparency, read-only access, and centralized 
 - Polygon Mainnet balance monitoring
 - Aggregated balances across tracked wallets
 - Registered asset balance overview
-- Centralized configuration through josjis.dev
+- Centralized configuration through code.josjis.dev
 - Read-only blockchain data access
 - Responsive dashboard interface
 
@@ -54,7 +54,7 @@ JosJis Wealth is designed as a read-only, non-custodial application.
 
 Only public wallet addresses are used to retrieve publicly available blockchain data.
 
-Wallet addresses currently remain in the active browser session and are not permanently stored by the application.
+Wallet addresses are stored locally in the browser using IndexedDB. They are not sent to a JosJis server.
 
 ## Current Limitations
 
@@ -66,7 +66,7 @@ The following capabilities are not yet available:
 - Portfolio allocation percentages
 - Wealth reports
 - Risk intelligence
-- Persistent wallet workspace
+- Persistent wallet workspace (stored locally in the browser)
 
 These capabilities may be introduced in future development phases.
 
@@ -83,8 +83,8 @@ These capabilities may be introduced in future development phases.
 
 JosJis Wealth uses the centralized JosJis infrastructure:
 
-- Central configuration: https://josjis.dev/config/
-- Web3 Core: https://josjis.dev/assets/js/core/
+- Central configuration: https://code.josjis.dev/config/
+- Web3 Core: https://code.josjis.dev/core/public/
 - Wealth dashboard: https://wealth.josjis.dev/
 
 The application does not maintain a separate set of token contract addresses or RPC configuration.
