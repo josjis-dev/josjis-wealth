@@ -33,6 +33,9 @@ const elements = {
     walletEmpty: document.getElementById("wallet-empty"),
     walletCount: document.getElementById("wallet-count"),
     networkCount: document.getElementById("network-count"),
+    networkName: document.getElementById("network-name"),
+    assetNetworkName: document.getElementById("asset-network-name"),
+    allocationNetworkName: document.getElementById("allocation-network-name"),
     assetCount: document.getElementById("asset-count"),
     formMessage: document.getElementById("form-message"),
     currentYear: document.getElementById("current-year"),
@@ -454,7 +457,25 @@ function getConfiguredNetworkCount() {
 }
 
 function getNetworkName() {
-    return wealthConfig?.central?.network?.name || "configured network";
+    const networkName = wealthConfig?.central?.network?.name;
+
+    return typeof networkName === "string" && networkName.trim()
+        ? networkName.trim()
+        : "configured network";
+}
+
+function updateNetworkLabels() {
+    const networkName = getNetworkName();
+
+    [
+        elements.networkName,
+        elements.assetNetworkName,
+        elements.allocationNetworkName
+    ].forEach((element) => {
+        if (element) {
+            element.textContent = networkName;
+        }
+    });
 }
 
 function updatePortfolioSummary(summary) {
@@ -788,6 +809,7 @@ function initializePage() {
     );
 
     initializeAssetContainer();
+    updateNetworkLabels();
     initializeNavigation();
     initializeWalletControls();
 
@@ -809,9 +831,7 @@ function initializePage() {
     }
 
     updateDataStatus(
-        `Ready to read public wallet balances on ${
-            wealthConfig.central.network.name || "Polygon Mainnet"
-        }.`
+        `Ready to read public wallet balances on ${getNetworkName()}.`
     );
 }
 
