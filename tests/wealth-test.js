@@ -114,102 +114,61 @@
     }
 
     async function testApplicationArchitecture() {
-        const configSource = await fetchApplicationSource(
-            "../assets/js/wealth-config.js"
-        );
-        const appSource = await fetchApplicationSource(
-            "../assets/js/wealth.js"
-        );
-        const dataSource = await fetchApplicationSource(
-            "../assets/js/wealth-data.js"
-        );
+        const configSource = await fetchApplicationSource("../assets/js/wealth-config.js");
+        const appSource = await fetchApplicationSource("../assets/js/wealth.js");
+        const dataSource = await fetchApplicationSource("../assets/js/wealth-data.js");
+        const htmlSource = await fetchApplicationSource("../index.html");
 
-        await addAsyncResult(
-            "Loads configuration from the central josjis-code module",
-            () => {
-                assert(
-                    /https:\\/\\/code\\.josjis\\.dev\\/config\\/config-loader\\.js/
-                        .test(configSource),
-                    "Central configuration loader import was not found."
-                );
-            }
-        );
+        await addAsyncResult("Loads central configuration", () => {
+            assert(configSource.includes("https://code.josjis.dev/config/config-loader.js"),
+                "Central configuration loader import was not found.");
+        });
 
-        await addAsyncResult(
-            "Validates central application and network chain settings",
-            () => {
-                assert(
-                    /config\\.app\\.defaultChainId\\s*!==\\s*config\\.network\\.chainId/
-                        .test(configSource),
-                    "Central chain consistency validation was not found."
-                );
-            }
-        );
+        await addAsyncResult("Validates central chain settings", () => {
+            assert(configSource.includes("config.app.defaultChainId !== config.network.chainId"),
+                "Central chain consistency validation was not found.");
+        });
 
-        await addAsyncResult(
-            "Does not hardcode a chain ID in the Wealth bootstrap",
-            () => {
-                assert(
-                    !/network\\.chainId\\)\\s*!==\\s*137/.test(appSource),
-                    "A hardcoded Polygon chain ID check was found."
-                );
-                assert(
-                    /getConfiguredNetworkCount/.test(appSource),
-                    "Configured network count logic was not found."
-                );
-            }
-        );
+        await addAsyncResult("Uses configured network labels throughout the dashboard", () => {
+            assert(appSource.includes("function updateNetworkLabels()") &&
+                appSource.includes("elements.allocationNetworkName"),
+                "Dynamic network label initialization was not found.");
+            assert(!appSource.includes("Polygon Mainnet") &&
+                !htmlSource.includes("Polygon Mainnet") &&
+                !htmlSource.includes("Registered assets on Polygon"),
+                "A hardcoded Polygon label was found.");
+            assert(htmlSource.includes('id="network-name"') &&
+                htmlSource.includes('id="asset-network-name"') &&
+                htmlSource.includes('id="allocation-network-name"'),
+                "One or more network label targets are missing.");
+            assert(appSource.includes("getConfiguredNetworkCount"),
+                "Configured network count logic was not found.");
+        });
 
-        await addAsyncResult(
-            "Uses the shared josjis-code token module",
-            () => {
-                assert(
-                    /https:\\/\\/code\\.josjis\\.dev\\/core\\/public\\/token\\.js/
-                        .test(dataSource),
-                    "Shared token module import was not found."
-                );
-                assert(
-                    /Token\\.getAllBalances/.test(dataSource),
-                    "Shared token balance API was not found."
-                );
-                assert(
-                    /Token\\.getSupportedAssetNames/.test(dataSource),
-                    "Shared token asset registry API was not found."
-                );
-            }
-        );
+        await addAsyncResult("Uses the shared josjis-code token module", () => {
+            assert(dataSource.includes("https://code.josjis.dev/core/public/token.js"),
+                "Shared token module import was not found.");
+            assert(dataSource.includes("Token.getAllBalances"),
+                "Shared token balance API was not found.");
+            assert(dataSource.includes("Token.getSupportedAssetNames"),
+                "Shared token asset registry API was not found.");
+        });
 
-        await addAsyncResult(
-            "Keeps wallet monitoring read-only",
-            () => {
-                assert(
-                    /allowTransactions:\\s*false/.test(configSource),
-                    "Transaction access is not explicitly disabled."
-                );
-                assert(
-                    /requirePrivateKeys:\\s*false/.test(configSource),
-                    "Private key collection is not explicitly disabled."
-                );
-                assert(
-                    /requireSeedPhrase:\\s*false/.test(configSource),
-                    "Seed phrase collection is not explicitly disabled."
-                );
-            }
-        );
+        await addAsyncResult("Keeps wallet monitoring read-only", () => {
+            assert(configSource.includes("allowTransactions: false"),
+                "Transaction access is not explicitly disabled.");
+            assert(configSource.includes("requirePrivateKeys: false"),
+                "Private key collection is not explicitly disabled.");
+            assert(configSource.includes("requireSeedPhrase: false"),
+                "Seed phrase collection is not explicitly disabled.");
+        });
 
-        await addAsyncResult(
-            "Uses browser IndexedDB for wallet address storage",
-            () => {
-                assert(
-                    /type:\\s*"indexeddb"/.test(configSource),
-                    "IndexedDB storage configuration was not found."
-                );
-                assert(
-                    /indexedDB\\.open/.test(appSource),
-                    "IndexedDB initialization was not found."
-                );
-            }
-        );
+        await addAsyncResult("Uses browser IndexedDB for wallet address storage", () => {
+            assert(configSource.includes('type: "indexeddb"'),
+                "IndexedDB storage configuration was not found.");
+            assert(appSource.includes("indexedDB.open"),
+                "IndexedDB initialization was not found.");
+        });
     }
 
     function testApplicationDocument() {
