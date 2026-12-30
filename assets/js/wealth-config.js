@@ -4,7 +4,7 @@ import {
     getConfig,
     getConfigVersion,
     getLoaderVersion
-} from "https://josjis.dev/config/config-loader.js";
+} from "https://code.josjis.dev/config/config-loader.js";
 
 const WEALTH_CONFIG = {
     product: {
