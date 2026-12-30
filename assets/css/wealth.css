@@ -1,24 +1,20 @@
 
 :root {
     color-scheme: dark;
-
-    --bg: #090d18;
-    --bg-soft: #0e1422;
-    --surface: #111a2b;
-    --surface-light: #172237;
-    --border: rgba(148, 163, 184, 0.13);
-
-    --text: #edf2fb;
-    --text-soft: #a1aec2;
-    --muted: #718096;
-
-    --accent: #8b9cff;
-    --accent-light: #b3bdff;
-    --accent-bg: rgba(139, 156, 255, 0.12);
-
-    --green: #55d6a0;
-    --red: #ff7c8b;
-    --radius: 18px;
+    --bg: var(--jj-brand-bg, #0c0914);
+    --bg-soft: var(--jj-brand-bg-secondary, #120d1d);
+    --surface: var(--jj-brand-card, #171222);
+    --surface-light: var(--jj-brand-card-hover, #211633);
+    --border: var(--jj-brand-border, #342747);
+    --text: var(--jj-brand-text, #f5f0ff);
+    --text-soft: var(--jj-brand-muted, #b8adc9);
+    --muted: #a69bb8;
+    --accent: var(--jj-brand-purple, #9b5cff);
+    --accent-light: var(--jj-brand-purple-light, #bd91ff);
+    --accent-bg: rgba(155, 92, 255, 0.14);
+    --green: var(--jj-brand-success, #65d99a);
+    --red: var(--jj-brand-danger, #ff7777);
+    --radius: var(--jj-brand-radius, 15px);
 }
 
 * {
@@ -74,7 +70,7 @@ a {
     flex-direction: column;
     width: 250px;
     padding: 30px 20px 24px;
-    background: #0c1220;
+    background: #0c0914;
     border-right: 1px solid var(--border);
     transition: transform 0.25s ease;
 }
@@ -141,7 +137,7 @@ a {
 
 .nav-link.active {
     background: var(--accent-bg);
-    border-color: rgba(139, 156, 255, 0.12);
+    border-color: rgba(155, 92, 255, 0.14);
     color: var(--accent-light);
     font-weight: 650;
 }
@@ -167,7 +163,7 @@ a {
     height: 7px;
     border-radius: 50%;
     background: var(--green);
-    box-shadow: 0 0 10px rgba(85, 214, 160, 0.4);
+    box-shadow: 0 0 10px rgba(101, 217, 154, 0.4);
 }
 
 .sidebar-link {
@@ -237,7 +233,7 @@ a {
     width: 34px;
     height: 34px;
     place-items: center;
-    border: 1px solid rgba(139, 156, 255, 0.25);
+    border: 1px solid rgba(155, 92, 255, 0.25);
     border-radius: 50%;
     background: var(--accent-bg);
     color: var(--accent-light);
@@ -301,12 +297,12 @@ a {
 
 .primary-button {
     border: 1px solid transparent;
-    background: #899aff;
-    color: #101629;
+    background: #9b5cff;
+    color: #0c0914;
 }
 
 .primary-button:hover {
-    background: #a7b3ff;
+    background: #bd91ff;
     transform: translateY(-1px);
 }
 
@@ -317,8 +313,8 @@ a {
 }
 
 .secondary-button:hover {
-    border-color: rgba(139, 156, 255, 0.4);
-    background: #202c44;
+    border-color: rgba(155, 92, 255, 0.4);
+    background: #211633;
 }
 
 .text-button {
@@ -341,9 +337,9 @@ a {
     gap: 12px;
     min-height: 55px;
     padding: 11px 16px;
-    border: 1px solid rgba(139, 156, 255, 0.16);
+    border: 1px solid rgba(155, 92, 255, 0.16);
     border-radius: 12px;
-    background: rgba(139, 156, 255, 0.055);
+    background: rgba(155, 92, 255, 0.055);
 }
 
 .notice-mark {
@@ -396,9 +392,9 @@ a {
 
 .metric-primary {
     background:
-        radial-gradient(circle at 100% 0%, rgba(139, 156, 255, 0.14), transparent 60%),
+        radial-gradient(circle at 100% 0%, rgba(155, 92, 255, 0.14), transparent 60%),
         var(--surface);
-    border-color: rgba(139, 156, 255, 0.2);
+    border-color: rgba(155, 92, 255, 0.2);
 }
 
 .metric-top {
@@ -494,7 +490,7 @@ a {
     height: 48px;
     place-items: center;
     margin-bottom: 15px;
-    border: 1px solid rgba(139, 156, 255, 0.15);
+    border: 1px solid rgba(155, 92, 255, 0.15);
     border-radius: 14px;
     background: var(--accent-bg);
     color: var(--accent-light);
@@ -559,7 +555,7 @@ a {
 }
 
 .wallet-list li button:hover {
-    border-color: rgba(255, 124, 139, 0.4);
+    border-color: rgba(255, 119, 119, 0.4);
     color: var(--red);
 }
 
@@ -589,7 +585,7 @@ a {
 }
 
 .asset-balance-item:hover {
-    border-color: rgba(139, 156, 255, 0.3);
+    border-color: rgba(155, 92, 255, 0.3);
 }
 
 .asset-balance-information {
@@ -635,11 +631,11 @@ a {
     width: 130px;
     height: 130px;
     place-items: center;
-    border: 13px solid #263249;
-    border-top-color: #6576a7;
-    border-right-color: #455574;
+    border: 13px solid #342747;
+    border-top-color: #6e35c5;
+    border-right-color: #9b5cff;
     border-radius: 50%;
-    box-shadow: 0 0 35px rgba(139, 156, 255, 0.06);
+    box-shadow: 0 0 35px rgba(155, 92, 255, 0.06);
 }
 
 .donut-placeholder span {
@@ -666,8 +662,8 @@ a {
     overflow: hidden;
     border-radius: 10px;
     background:
-        linear-gradient(rgba(148, 163, 184, 0.035) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(148, 163, 184, 0.035) 1px, transparent 1px);
+        linear-gradient(rgba(184, 173, 201, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(184, 173, 201, 0.035) 1px, transparent 1px);
     background-size: 35px 35px;
 }
 
@@ -682,7 +678,7 @@ a {
 
 .chart-lines i {
     width: 100%;
-    border-top: 1px dashed rgba(148, 163, 184, 0.1);
+    border-top: 1px dashed rgba(184, 173, 201, 0.1);
 }
 
 .chart-message {
@@ -690,7 +686,7 @@ a {
     padding: 8px 13px;
     border: 1px solid var(--border);
     border-radius: 8px;
-    background: rgba(17, 26, 43, 0.9);
+    background: rgba(23, 18, 34, 0.92);
     color: var(--text-soft);
     font-size: 11px;
 }
@@ -751,9 +747,9 @@ a {
     max-width: none;
     margin: auto;
     padding: 0;
-    border: 1px solid rgba(148, 163, 184, 0.2);
+    border: 1px solid rgba(52, 39, 71, 0.8);
     border-radius: 18px;
-    background: #111a2b;
+    background: #171222;
     color: var(--text);
     box-shadow: 0 25px 90px rgba(0, 0, 0, 0.55);
 }
@@ -823,7 +819,7 @@ a {
 
 .wallet-dialog input:focus {
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(139, 156, 255, 0.1);
+    box-shadow: 0 0 0 3px rgba(155, 92, 255, 0.12);
 }
 
 .wallet-dialog input::placeholder {
