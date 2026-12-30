@@ -153,7 +153,7 @@
                     <div class="metric-value" id="network-count">1</div>
 
                     <div class="metric-foot">
-                        Polygon Mainnet
+                        <span id="network-name">Configured network</span>
                     </div>
                 </article>
 
@@ -166,7 +166,7 @@
                     <div class="metric-value" id="asset-count">—</div>
 
                     <div class="metric-foot">
-                        Registered assets on Polygon
+                        Registered assets on <span id="asset-network-name">the configured network</span>
                     </div>
                 </article>
             </section>
@@ -194,7 +194,7 @@
                         <h3>Your wallet overview starts here</h3>
 
                         <p>
-                            Add a public wallet address to read its Polygon balances and include them in your portfolio overview.
+                            Add a public wallet address to read its balances on the configured network and include them in your portfolio overview.
                         </p>
 
                         <button
@@ -220,7 +220,7 @@
                             <h2>Asset balances</h2>
                         </div>
 
-                        <span class="muted-label">Polygon Mainnet</span>
+                        <span class="muted-label" id="allocation-network-name">Configured network</span>
                     </div>
 
                     <div class="allocation-empty">
@@ -329,7 +329,7 @@
             >
 
             <p class="field-hint">
-                Balances are read from the public Polygon blockchain. No wallet connection or transaction approval is required.
+                Balances are read from the configured public blockchain network. No wallet connection or transaction approval is required.
             </p>
 
             <div class="dialog-actions">
