@@ -1,11 +1,10 @@
-
 # JosJis Wealth
 
 **Your Digital Wealth. One Clear View.**
 
 JosJis Wealth is a read-only digital asset dashboard designed to bring public wallet balances into one clear workspace.
 
-The platform currently supports Polygon Mainnet and uses the centralized JosJis Web3 Core to retrieve registered asset balances.
+The platform currently supports the network selected by the centralized JosJis configuration. It uses JosJis Web3 Core to retrieve registered asset balances.
 
 ## Product Overview
 
@@ -16,18 +15,17 @@ The platform is designed around transparency, read-only access, and centralized 
 ## Current Features
 
 - Multiple public wallet addresses
-- Polygon Mainnet balance monitoring
+- Balance monitoring on the currently configured network
 - Aggregated balances across tracked wallets
 - Registered asset balance overview
 - Centralized configuration through code.josjis.dev
 - Read-only blockchain data access
+- Local browser storage for tracked wallet addresses
 - Responsive dashboard interface
 
 ## Supported Network
 
-| Network | Chain ID | Status |
-|---|---:|---|
-| Polygon Mainnet | 137 | Available |
+The currently configured network is Polygon Mainnet. The application reads network settings, including the chain ID, from the centralized JosJis configuration rather than maintaining a separate network configuration.
 
 ## Supported Assets
 
@@ -66,7 +64,6 @@ The following capabilities are not yet available:
 - Portfolio allocation percentages
 - Wealth reports
 - Risk intelligence
-- Persistent wallet workspace (stored locally in the browser)
 
 These capabilities may be introduced in future development phases.
 
@@ -77,7 +74,7 @@ These capabilities may be introduced in future development phases.
 - JavaScript ES Modules
 - JosJis Central Configuration
 - JosJis Web3 Core
-- Polygon Mainnet RPC
+- Configured network RPC
 
 ## Architecture
 
@@ -100,6 +97,9 @@ josjis-wealth/
 │       ├── wealth-config.js
 │       ├── wealth-data.js
 │       └── wealth.js
+├── tests/
+│   ├── index.html
+│   └── wealth-test.js
 ├── CNAME
 ├── README.md
 └── index.html
