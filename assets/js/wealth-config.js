@@ -81,6 +81,12 @@ function validateCentralConfig(config) {
         throw new Error("Central network configuration is invalid.");
     }
 
+    if (config.app.defaultChainId !== config.network.chainId) {
+        throw new Error(
+            "Central application and network chain configuration do not match."
+        );
+    }
+
     if (
         !config.rpc ||
         !Array.isArray(config.rpc.endpoints)

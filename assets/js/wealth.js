@@ -308,7 +308,7 @@ function getWalletData(walletId) {
 
 function getWalletStatusText(wallet) {
     if (walletState.isLoading) {
-        return "Loading Polygon balances...";
+        return `Loading ${getNetworkName()} balances...`;
     }
 
     if (!wallet) {
@@ -316,14 +316,14 @@ function getWalletStatusText(wallet) {
     }
 
     if (wallet.status === "success") {
-        return "Polygon wallet · All balances loaded";
+        return `${getNetworkName()} wallet · All balances loaded`;
     }
 
     if (wallet.status === "partial") {
-        return "Polygon wallet · Some balances unavailable";
+        return `${getNetworkName()} wallet · Some balances unavailable`;
     }
 
-    return "Polygon wallet · Balance loading failed";
+    return `${getNetworkName()} wallet · Balance loading failed`;
 }
 
 function renderWallets() {
@@ -446,6 +446,17 @@ function renderAssets() {
     });
 }
 
+function getConfiguredNetworkCount() {
+    return wealthConfig?.central?.network &&
+        Number.isInteger(wealthConfig.central.network.chainId)
+        ? 1
+        : 0;
+}
+
+function getNetworkName() {
+    return wealthConfig?.central?.network?.name || "configured network";
+}
+
 function updatePortfolioSummary(summary) {
     if (!summary) {
         return;
@@ -461,7 +472,9 @@ function updatePortfolioSummary(summary) {
     }
 
     if (elements.networkCount) {
-        elements.networkCount.textContent = "1";
+        elements.networkCount.textContent = String(
+            getConfiguredNetworkCount()
+        );
     }
 
     if (elements.assetCount) {
@@ -515,7 +528,7 @@ async function refreshWealthData() {
     renderWallets();
 
     updateDataStatus(
-        "Reading wallet balances from Polygon Mainnet..."
+        `Reading wallet balances from ${getNetworkName()}...`
     );
 
     try {
@@ -814,14 +827,6 @@ async function bootstrapWealth() {
         ) {
             throw new Error(
                 "JosJis Wealth security configuration is invalid."
-            );
-        }
-
-        if (
-            Number(wealthConfig.central.network.chainId) !== 137
-        ) {
-            throw new Error(
-                "JosJis Wealth currently supports Polygon Mainnet only."
             );
         }
 
